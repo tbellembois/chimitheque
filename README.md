@@ -1,10 +1,14 @@
-![logo](./media/chimitheque_logo.svg)
-
 ![warning](https://icons.getbootstrap.com/assets/icons/exclamation-triangle.svg) SITE UNDER CONSTRUCTION - THE CURRENT CHIMITHEQUE APPLICATION IS HERE: <https://github.com/tbellembois/gochimitheque>
+
+![logo](./media/chimitheque_logo.svg)
 
 # Chimithèque
 
 Open source chemical product, biological reagent and lab consumables management application.
+
+The project was started in 2015 and moved to Github in 2017.
+
+It is released under the [GPL v3 License](LICENSE).
 
 ## Team
 
@@ -45,3 +49,18 @@ Open source chemical product, biological reagent and lab consumables management 
 ![](https://icons.getbootstrap.com/assets/icons/arrow-right.svg) [chimitheque_people_keycloak_exporter](https://github.com/tbellembois/chimitheque_people_keycloak_exporter): exports chimitheque v2.0.8 users into a JSON compatible [Keycloak](https://www.keycloak.org/) format. ![rust](https://github.com/tbellembois/chimitheque_people_keycloak_exporter/actions/workflows/rust.yml/badge.svg)
 
 ![](https://icons.getbootstrap.com/assets/icons/arrow-right.svg) [chimitheque_pubchem](https://github.com/tbellembois/chimitheque_pubchem): [PubChem](https://pubchem.ncbi.nlm.nih.gov/) search and import library. ![rust](https://github.com/tbellembois/chimitheque_pubchem/actions/workflows/rust.yml/badge.svg)
+
+## Coding conventions
+
+- lint: `cargo clippy` configuration is in `lib.rs` file of each project.
+- test coverage: `cargo +nightly tarpaulin --rustflags="-C opt-level=0" --verbose --all-features --workspace --timeout 120 --out lcov --output-dir ./target/coverage`
+- unused crates: `cargo machete --fix`
+
+## AI usage
+
+Chimithèque is developped by humans.
+
+AI is used only:
+- to generate test cases
+- to help finding flaws in the code 
+- to help writing documentation
