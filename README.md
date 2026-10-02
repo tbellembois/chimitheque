@@ -42,6 +42,8 @@ It is released under the [GPL v3 License](LICENSE).
 
 ![](https://icons.getbootstrap.com/assets/icons/arrow-right.svg) [chimitheque_traits](https://github.com/tbellembois/chimitheque_traits): traits used and shared in the project. ![rust](https://github.com/tbellembois/chimitheque_traits/actions/workflows/rust.yml/badge.svg)
 
+![](https://icons.getbootstrap.com/assets/icons/arrow-right.svg) [chimitheque_defines](https://github.com/tbellembois/chimitheque_defines): const, regex used and shared in the project. ![rust](https://github.com/tbellembois/chimitheque_defines/actions/workflows/rust.yml/badge.svg)
+
 ![](https://icons.getbootstrap.com/assets/icons/arrow-right.svg) [chimitheque_db](https://github.com/tbellembois/chimitheque_db): sqlite database interface. ![rust](https://github.com/tbellembois/chimitheque_db/actions/workflows/rust.yml/badge.svg)
 
 ![](https://icons.getbootstrap.com/assets/icons/arrow-right.svg) [chimitheque_back](https://github.com/tbellembois/chimitheque_back): full REST application API. ![rust](https://github.com/tbellembois/chimitheque_back/actions/workflows/rust.yml/badge.svg)
