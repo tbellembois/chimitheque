@@ -14,6 +14,7 @@ Permissions are stored in the database in the `permission` table.\
 
 - `permission.person`: person ID
 - `permission.permission_name`: permission name (e.g. `none`: `n`, `borrow`: `b`, `read`: `r`, `create/update/delete`: `w`, `all`: `all`)
+  - `n` means "no permission given": it gives nothing, and does not remove a permission given by another row (e.g. `n` / `storages` / 6 with `r` / `all` / `NULL` still reads the storages of the entity 6);
 - `permission.permission_item`: permission item:
   - `products`: the products;
   - `rproducts`: the restricted products. `r` on `rproducts` is the minimal permission to read them; people who can write the products (`w` or `all` on `products` or `rproducts`), managers and admins can read them too;
