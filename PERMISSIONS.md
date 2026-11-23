@@ -63,6 +63,7 @@ Code references:
 
 -> Entities can be only created by admins.
 -> People can be affiliated with entities and have permissions set by admins or managers.
+-> Managers can not edit other managers: only admins can.
 
 ## Regular users
 
