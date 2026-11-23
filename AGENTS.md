@@ -2,6 +2,8 @@
 
 This file provides common instructions for AI agents working on the `Chimithèque` project.
 
+A document about permissions can be found [here](./PERMISSIONS.md).
+
 ## Overview
 
 `Chimithèque` is composed of the following Rust crates:
