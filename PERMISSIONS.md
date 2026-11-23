@@ -16,7 +16,7 @@ Permissions are stored in the database in the `permission` table.\
 - `permission.permission_name`: permission name (e.g. `none`: `n`, `borrow`: `b`, `read`: `r`, `create/update/delete`: `w`, `all`: `all`)
 - `permission.permission_item`: permission item:
   - `products`: the products;
-  - `rproducts`: the restricted products (read only, for people who can only read products);
+  - `rproducts`: the restricted products. `r` on `rproducts` is the minimal permission to read them; people who can write the products (`w` or `all` on `products` or `rproducts`), managers and admins can read them too;
   - `storages`: the storages, and reading the store locations and the stocks;
   - `entities`: the entities, the people and writing the store locations;
   - `store_locations`: allowed by the database schema but not used by the casbin policy;
@@ -64,6 +64,7 @@ Code references:
 -> Entities can be only created by admins.
 -> People can be affiliated with entities and have permissions set by admins or managers.
 -> Managers can not edit other managers: only admins can.
+-> Managers can not update their entity, nor delete people: only admins can. They can remove people from the entities they manage.
 
 ## Regular users
 
@@ -119,4 +120,4 @@ Casbin can not see the request body. Each handler of `src/handlers` checks it be
 
 ### 4. The database
 
-The `chimitheque_db` project assumes correct data. The lists (`get_products`, `get_storages`, `get_store_locations`, `get_people`, `get_entities`, `compute_stock`) only return what the person can read, from their permissions; the restricted products only to the people with a `rproducts` or `all` permission. The database schema is the last safety net: a database error means that a check is missing in the code.
+The `chimitheque_db` project assumes correct data. The lists (`get_products`, `get_storages`, `get_store_locations`, `get_people`, `get_entities`, `compute_stock`) only return what the person can read, from their permissions; the restricted products only to the people who can read them (`person_can_read_restricted_products` in `src/permission.rs`). The database schema is the last safety net: a database error means that a check is missing in the code.
