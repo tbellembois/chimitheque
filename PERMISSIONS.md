@@ -69,7 +69,7 @@ Code references:
 
 ## Regular users
 
-Other user have their permissions defined by the `permission` table. They can be changed by `admins`` or entity `managers`. Managers can change permissions for the people in their entity only.
+Other user have their permissions defined by the `permission` table. They can be changed by `admins`` or entity `managers`. Managers can change permissions for the people in their entity only. They can also manage the people who belong to no entity yet, e.g. a new user, to give them their first entity.
 
 ## Examples
 
