@@ -4,121 +4,103 @@
 
 In Chimithèque users are not created manually but are instead created automatically when they first log in. The login endpoint is protected by an IAM service.\
 
-After a first successful login, a user is not affiliated with any entity and can only read the products: the `r` / `products` / `NULL` permission is given to every person (see `create_update_person_permissions` in `src/person.rs` of the `chimitheque_db` project). He has no other rights on the application.\
+After a first successful login, a user is not affiliated with any entity and has no right on the application, not even reading the products.\
 
-An admin or a manager can then grant him permissions and affiliation.
+An admin or a manager can then add them to an entity, and give them permissions.
+
+## Roles
+
+The rights of a person come from their role first. Admins and managers have no permission in the `permission` table: their rights come from their role only.
+
+| Role | Stored in | Rights |
+| :--- | :--- | :--- |
+| admin | `admin` | everything |
+| manager | `entitypeople` | on the entities they manage: writing the storages, the store locations and the people; writing the products and reading the restricted products |
+| member | `personentities` | reading the products, their entities and the people of their entities; the rest from their permissions |
+| no entity | | nothing |
+
+### Admins
+
+Admins are set at application startup, from the `ADMINS` list (plus `admin@chimitheque.fr`, person 1): they can not be set or removed by a person save. See `set_person_admin` in `src/person.rs` of the `chimitheque_db` project. Making a person an admin deletes their permissions.
+
+### Managers
+
+Managers are set on the entities, by an admin: they can not be set or removed by a person save. A person can manage several entities, and be a member of entities they do not manage, where they get the rights of a member only, without permission. Making a person a manager also makes them a member of the entity, and deletes their permissions. See `set_person_manager` in `src/person.rs` of the `chimitheque_db` project.
+
+On the people, a manager can:
+
+- add people to, or remove them from, the entities they manage;
+- give the permissions of the people of the entities they manage: on the storages of those entities, `w` on the products and `r` on the restricted products;
+- manage the people with no entity yet, e.g. a new user, to give them their first entity.
+
+A manager can not update another manager, nor update their entity, nor delete people: only admins can.
+
+### Entities
+
+Entities can only be created, updated and deleted by admins. An entity with members or store locations can not be deleted.
 
 ## Permissions
 
-Permissions are stored in the database in the `permission` table.\
+The permissions of the regular people (members, neither admin nor manager) are stored in the database in the `permission` table:
 
 - `permission.person`: person ID
-- `permission.permission_name`: permission name (e.g. `none`: `n`, `borrow`: `b`, `read`: `r`, `create/update/delete`: `w`, `all`: `all`)
-  - `n` means "no permission given": it gives nothing, and does not remove a permission given by another row (e.g. `n` / `storages` / 6 with `r` / `all` / `NULL` still reads the storages of the entity 6);
-- `permission.permission_item`: permission item:
-  - `products`: the products;
-  - `rproducts`: the restricted products. `r` on `rproducts` is the minimal permission to read them; people who can write the products (`w` or `all` on `products` or `rproducts`), managers and admins can read them too;
-  - `storages`: the storages, and reading the store locations and the stocks;
-  - `entities`: the entities, the people and writing the store locations;
-  - `store_locations`: allowed by the database schema but not used by the casbin policy;
-  - `all`: all the items.
-- `permission.permission_entity`: permission entity ID (e.g. `6`), or `NULL` for all the entities
+- `permission.permission_name`: `r` (read) or `w` (create, update, delete, and read): `w` includes `r`
+- `permission.permission_item` and `permission.permission_entity`, one of:
+  - `storages` and an entity ID: the storages of the entity, and reading its store locations and the stocks. The entity must be one of the person's entities;
+  - `products` and `NULL`, with `w` only: writing the products. Products do not belong to an entity;
+  - `rproducts` and `NULL`, with `r` only: reading the restricted products. Writing a restricted product needs `w` on the `products` too.
 
-Note: the `borrow` permission is not used yet.\
+There is one permission per item and entity. A person removed from an entity loses its permissions on the storages of the entity, and all their permissions without an entity.
 
-Look at `src/resources/shema.sql` file of the `chimitheque_db` project for the detailed database schema.\
-
-So the permission table defines *who* `permission.person` can do *what* `permission.permission_name` on *which* item `permission.permission_item` in *where* `permission.permission_entity`.\
-`permission.permission_entity` can be a specific entity ID, or `NULL`: all the entities, or not relevant (e.g. the products, which do not belong to any entity).
-
-## Users entity affiliation
-
-Users entity affiliation are stored in the database in the `personentities` table.\
-
-## Admins and managers
-
-### Definition
-
-Entity managers are stored in the database in the `entitypeople` table. A user can be an entity manager for multiple entities.\
-
-Admins are created at application startup and their (non changeable) permissions are:
-- `permission.permission_name`: `all`
-- `permission.permission_item`: `all`
-- `permission.permission_entity`: `NULL` (all the entities)
-This is how to find admins.
-
-Managers are created by admins and their (non changeable) permissions are:
-- `permission.permission_name`: `all`
-- `permission.permission_item`: `all`
-- `permission.permission_entity`: the ID of the entity
-This is how to find managers, plus in the `entitypeople` table.
-
-Code references:
-- `set_person_admin` in `src/person.rs` of the `chimitheque_db` project for admins
-- `set_person_manager` in `src/person.rs` of the `chimitheque_db` project for entity managers
-
-### Rights
-
-1. Admins have full access to *all resources* and can perform *any action* on *any item* on *any entity*.
-2. Managers have full access to *all resources* and can perform *any action* on *any item* on *their entity only*.
-
--> Entities can be only created by admins.
--> People can be affiliated with entities and have permissions set by admins or managers.
--> Managers can not edit other managers: only admins can.
--> Managers can not update their entity, nor delete people: only admins can. They can remove people from the entities they manage.
-
-## Regular users
-
-Other user have their permissions defined by the `permission` table. They can be changed by `admins`` or entity `managers`. Managers can change permissions for the people in their entity only. They can also manage the people who belong to no entity yet, e.g. a new user, to give them their first entity.
+Look at `src/resources/shema.sql` file of the `chimitheque_db` project for the detailed database schema: its constraints only accept these permissions. The roles and the permissions are checked by the functions of `src/permission.rs` of the `chimitheque_db` project.
 
 ## Examples
 
 | permission_name | permission_item | permission_entity | effect |
 | :--- | :---: | ---: | :--- |
-|`all` | `all` | `NULL` | the user is an admin |
-|`all` | `all` | 6 | the user is manager of entity with ID 6 |
-|`r` | `products` | `NULL` | the user can read the products, `permission_entity` is not relevant, products does not belong to any entity |
-|`w` | `storages` | 6 | the user can write the storages in entity with ID 6 |
+|`r` | `storages` | 6 | the user can read the storages and the store locations of the entity 6 |
+|`w` | `storages` | 6 | the user can write the storages of the entity 6 |
+|`w` | `products` | `NULL` | the user can write the products |
+|`r` | `rproducts` | `NULL` | the user can read the restricted products |
 
 ## How permissions are checked
 
-Every request to the `chimitheque_back` API goes through the checks below, in this order. A request refused by casbin gets a `403 Forbidden` error, a request refused by the other checks a `400 Bad Request` error with the reason.
+Every request to the `chimitheque_back` API goes through the checks below, in this order. A request refused by the request URL check gets a `403 Forbidden` error, a request refused by the other checks a `400 Bad Request` error with the reason.
 
 ### 1. Authentication
 
 All the endpoints require to be logged in: the IAM service issues a token checked by the `jwt_middleware` and `authenticate_middleware` functions of `src/lib.rs`. The person is created at the first login (see above).
 
-### 2. Casbin: the request URL
+### 2. The request URL
 
-The `authorize_middleware` function of `src/lib.rs` checks the request URL with [casbin](https://casbin.org/), before the request reaches its handler. Casbin only sees the URL, not the request body:
+The `authorize_middleware` function of `src/lib.rs` checks the request URL, before the request reaches its handler. It only sees the URL, not the request body:
 
 - the person: the id of the logged in person;
-- the action, from the HTTP method: `r` (GET), `c` (POST), `u` (PUT), `d` (DELETE);
+- the action, from the HTTP method: read (GET), create (POST), update (PUT), delete (DELETE). Another method is refused;
 - the item: the first segment of the path, e.g. `storages` for `/storages/12`. An `_old` endpoint is checked as its counterpart (`/people_old` as `people`), and the `/f` prefix, used by the frontend to ask for its permissions, is ignored;
-- the item id: the id in the path, e.g. `12` for `/storages/12`, or empty.
+- the item id: the id in the path, e.g. `12` for `/storages/12`, none, or a text, e.g. `ethanol` for `/products/pubchemautocomplete/ethanol`.
 
-Only the items listed in `PROTECTED_ITEMS` (`src/lib.rs`) are checked by casbin. The other endpoints (exports, connected user, validations, version) only require to be logged in.
+Only the items listed in `PROTECTED_ITEMS` (`src/lib.rs`) are checked. The other endpoints (exports, connected user, validations, version) only require to be logged in.
 
-The rules are in the `src/casbin/policy.conf` file. Its `[matchers]` section is generated by `examples/casbin.rs` of the `chimitheque_utils` project: change the generator, then copy its output, never edit the matcher by hand. A request is allowed when one of the permissions of the person (the `permission` table, loaded at startup and reloaded after each person or entity change):
+The rules are in the `authorize` function of `src/authorization.rs`: a table with one line per item, action and item id, anything not listed is refused. Each rule checks the roles and the permissions above (read at each request), with the functions of `src/permission.rs` of the `chimitheque_db` project, e.g. a storage can be updated by an admin, a manager of the entity of its store location, or a person with `w` on the storages of that entity.
 
-- gives the action: `r` is given by `r`, `w` or `all`; `c`, `u` and `d` by `w` or `all`;
-- and matches the rule of the item, e.g. a storage can be updated with a `storages` or `all` permission on the entity of the storage, or on all the entities.
-
-Some rules call functions of `src/casbin.rs` of the `chimitheque_db` project, with the item id, e.g. `matchStorageIsInEntity` or `matchStoreLocationHasStorages`: a store location with storages can not be deleted. A function that fails, e.g. on an unknown id, refuses the request.
+Some rules check more, with the item id, e.g. a store location with storages can not be deleted. A rule that needs an item id refuses a request without one, or with an id that is not a number. An unknown storage or store location is only allowed to an admin, an unknown person is refused.
 
 ### 3. The request body
 
-Casbin can not see the request body. Each handler of `src/handlers` checks it before saving:
+The request URL check can not see the request body. Each handler of `src/handlers` checks it before saving:
 
 - the data is sanitized and validated by the `sanitize_and_validate` functions of the `chimitheque_types` project, e.g. a valid CAS number or a positive quantity;
 - the ids it refers to must exist (`refuse_missing_references` in `src/utils.rs`);
 - prohibited actions are refused (`refuse_if` in `src/utils.rs`), e.g. deleting a product, an entity or a store location still in use, a duplicated person email, a store location moved inside itself or to another entity, a change of a storage history row;
 - what the person may write (`src/authorization.rs`):
-  - the admin permission can not be given or removed: admins are set at startup;
-  - managers are set on the entities, by an admin, and their permissions can not be changed;
-  - a non-admin can only give permissions on, and add people to or remove them from, the entities they manage;
-  - a storage or a store location can only be written in an entity the person can write.
+  - admins are set at startup, and managers on the entities by an admin: a person save can not change them;
+  - a non-admin can only give permissions on the storages of, and add people to or remove them from, the entities they manage, and the products permissions of their people;
+  - a person removed from an entity loses its permissions (`drop_permissions_outside_entities`);
+  - admins and managers have no permission;
+  - a storage can only be written in an entity whose storages the person can write, a store location in an entity they manage;
+  - a restricted product, or restricting a product, only by the people who can read the restricted products.
 
 ### 4. The database
 
-The `chimitheque_db` project assumes correct data. The lists (`get_products`, `get_storages`, `get_store_locations`, `get_people`, `get_entities`, `compute_stock`) only return what the person can read, from their permissions; the restricted products only to the people who can read them (`person_can_read_restricted_products` in `src/permission.rs`). The database schema is the last safety net: a database error means that a check is missing in the code.
+The `chimitheque_db` project assumes correct data. The lists (`get_products`, `get_storages`, `get_store_locations`, `get_people`, `get_entities`, `compute_stock`) only return what the person can read, from their roles and permissions (`storage_entity_ids` and `person_entity_ids` in `src/permission.rs`); the restricted products only to the people who can read them (`person_can_read_restricted_products` in `src/permission.rs`). The database schema is the last safety net: a database error means that a check is missing in the code.
