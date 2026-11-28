@@ -48,7 +48,7 @@ The permissions of the regular people (members, neither admin nor manager) are s
 - `permission.permission_item` and `permission.permission_entity`, one of:
   - `storages` and an entity ID: the storages of the entity, and reading its store locations and the stocks. The entity must be one of the person's entities;
   - `products` and `NULL`, with `w` only: writing the products. Products do not belong to an entity;
-  - `rproducts` and `NULL`, with `r` only: reading the restricted products. Writing a restricted product needs `w` on the `products` too.
+  - `rproducts` and `NULL`, with `r` only: reading the restricted products. Writing a restricted product needs `w` on the `products` too, and storing it `w` on the `storages` of the entity too: any action on the storage of a restricted product (reading, writing, archiving, deleting, borrowing) needs to read the restricted products.
 
 There is one permission per item and entity. A person removed from an entity loses its permissions on the storages of the entity, and all their permissions without an entity.
 
@@ -84,7 +84,7 @@ Only the items of `ProtectedItem` (`src/permission.rs` of the `chimitheque_types
 
 The rules are in the `authorize` function of `src/authorization.rs`: a table with one line per item, action and item id, anything not listed is refused. Each rule checks the roles and the permissions above (read at each request), with the functions of `src/permission.rs` of the `chimitheque_db` project, e.g. a storage can be updated by an admin, a manager of the entity of its store location, or a person with `w` on the storages of that entity.
 
-Some rules check more, with the item id, e.g. a store location with storages can not be deleted. A rule that needs an item id refuses a request without one, or with an id that is not a number. An unknown storage or store location is only allowed to an admin, an unknown person is refused.
+Some rules check more, with the item id, e.g. a store location with storages can not be deleted. A rule that needs an item id refuses a request without one, or with an id that is not a number. An unknown storage or store location is only allowed to an admin, an unknown person is refused. The storage of a restricted product is only allowed to the people who can read the restricted products.
 
 ### 3. The request body
 
@@ -99,6 +99,8 @@ The request URL check can not see the request body. Each handler of `src/handler
   - a person removed from an entity loses its permissions (`drop_permissions_outside_entities`);
   - admins and managers have no permission;
   - a storage can only be written in an entity whose storages the person can write, a store location in an entity they manage;
+  - a restricted product can only be stored by the people who can read the restricted products;
+  - a new storage, or a storage moved, must be in a store location that can store (`store_location_can_store`): a store location that can not store any more keeps its storages. The database schema refuses it too, with a trigger;
   - a restricted product, or restricting a product, only by the people who can read the restricted products.
 
 ### 4. The database
