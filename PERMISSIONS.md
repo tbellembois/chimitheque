@@ -80,7 +80,7 @@ The `authorize_middleware` function of `src/lib.rs` checks the request URL, befo
 - the item: the first segment of the path, e.g. `storages` for `/storages/12`. An `_old` endpoint is checked as its counterpart (`/people_old` as `people`), and the `/f` prefix, used by the frontend to ask for its permissions, is ignored;
 - the item id: the id in the path, e.g. `12` for `/storages/12`, none, or a text, e.g. `ethanol` for `/products/pubchemautocomplete/ethanol`.
 
-Only the items listed in `PROTECTED_ITEMS` (`src/lib.rs`) are checked. The other endpoints (exports, connected user, validations, version) only require to be logged in.
+Only the items of `ProtectedItem` (`src/permission.rs` of the `chimitheque_types` project) are checked: `products`, `storages`, `store_locations`, `people`, `entities`, `bookmarks`, `borrows` and `stocks`. The frontend asks for its permissions on the same items. The other endpoints (exports, connected user, validations, version) only require to be logged in.
 
 The rules are in the `authorize` function of `src/authorization.rs`: a table with one line per item, action and item id, anything not listed is refused. Each rule checks the roles and the permissions above (read at each request), with the functions of `src/permission.rs` of the `chimitheque_db` project, e.g. a storage can be updated by an admin, a manager of the entity of its store location, or a person with `w` on the storages of that entity.
 
