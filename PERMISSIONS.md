@@ -65,7 +65,7 @@ Look at `src/resources/shema.sql` file of the `chimitheque_db` project for the d
 
 ## How permissions are checked
 
-Every request to the `chimitheque_back` API goes through the checks below, in this order. A request refused by the request URL check gets a `403 Forbidden` error, a request refused by the other checks a `400 Bad Request` error with the reason.
+Every request to the `chimitheque_back` API goes through the checks below, in this order. A request refused by the request URL check gets a `403 Forbidden` error, a request refused by the other checks a `400 Bad Request` error with the reason. `500 Internal Server Error` should never happen.
 
 ### 1. Authentication
 
@@ -103,4 +103,4 @@ The request URL check can not see the request body. Each handler of `src/handler
 
 ### 4. The database
 
-The `chimitheque_db` project assumes correct data. The lists (`get_products`, `get_storages`, `get_store_locations`, `get_people`, `get_entities`, `compute_stock`) only return what the person can read, from their roles and permissions (`storage_entity_ids` and `person_entity_ids` in `src/permission.rs`); the restricted products only to the people who can read them (`person_can_read_restricted_products` in `src/permission.rs`). The database schema is the last safety net: a database error means that a check is missing in the code.
+The `chimitheque_db` project assumes correct data and that the action is authorized. The lists (`get_products`, `get_storages`, `get_store_locations`, `get_people`, `get_entities`, `compute_stock`) only return what the person can read, from their roles and permissions (`storage_entity_ids` and `person_entity_ids` in `src/permission.rs`); the restricted products only to the people who can read them (`person_can_read_restricted_products` in `src/permission.rs`). The database schema is the last safety net: a database error means that a check is missing in the code.
