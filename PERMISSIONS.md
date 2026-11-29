@@ -48,7 +48,7 @@ The permissions of the regular people (members, neither admin nor manager) are s
 - `permission.permission_item` and `permission.permission_entity`, one of:
   - `storages` and an entity ID: the storages of the entity, and reading its store locations and the stocks. The entity must be one of the person's entities;
   - `products` and `NULL`, with `w` only: writing the products. Products do not belong to an entity;
-  - `rproducts` and `NULL`, with `r` only: reading the restricted products. Writing a restricted product needs `w` on the `products` too, and storing it `w` on the `storages` of the entity too: any action on the storage of a restricted product (reading, writing, archiving, deleting, borrowing) needs to read the restricted products.
+  - `rproducts` and `NULL`, with `r` only: reading the restricted products. Writing a restricted product needs `w` on the `products` too, and storing it `w` on the `storages` of the entity too: any action on the storage of a restricted product (reading, writing, archiving, deleting, borrowing) needs to read the restricted products. Bookmarking a restricted product needs to read the restricted products too.
 
 There is one permission per item and entity. A person removed from an entity loses its permissions on the storages of the entity, and all their permissions without an entity.
 
