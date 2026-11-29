@@ -28,6 +28,7 @@ The [chimitheque](https://github.com/chimitheque/chimitheque) project contains o
 - Preserve existing public APIs unless the task explicitly requires changing them.
 - Do not introduce breaking changes without explicit authorization.
 - Do not assume requirements that are not specified. Ask for clarification when necessary.
+- Do not write functions that are used only once (exclude the tests to count).
 
 ## Rust specific guidelines
 
