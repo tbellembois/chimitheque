@@ -10,7 +10,7 @@ An admin or a manager can then add them to an entity, and give them permissions.
 
 ## Roles
 
-The rights of a person come from their role first. Admins and managers have no permission in the `permission` table: their rights come from their role only.
+The rights of a person come from their role first. Admins have no permission in the `permission` table: their rights come from their role only. Managers only have permissions on the storages of the entities they do not manage: their role gives them the rest.
 
 | Role | Stored in | Rights |
 | :--- | :--- | :--- |
@@ -25,7 +25,7 @@ Admins are set at application startup, from the `ADMINS` list (plus `admin@chimi
 
 ### Managers
 
-Managers are set on the entities, by an admin: they can not be set or removed by a person save. A person can manage several entities, and be a member of entities they do not manage, where they get the rights of a member only, without permission. Making a person a manager also makes them a member of the entity, and deletes their permissions. See `set_person_manager` in `src/person.rs` of the `chimitheque_db` project.
+Managers are set on the entities, by an admin: they can not be set or removed by a person save. A person can manage several entities, and be a member of entities they do not manage, where they get the rights of a member, with `r` or `w` permissions on their storages. Making a person a manager also makes them a member of the entity, and deletes their permissions on the products and on the storages of the entity: their storages permissions on their other entities are kept. See `set_person_manager` in `src/person.rs` of the `chimitheque_db` project.
 
 On the people, a manager can:
 
@@ -41,7 +41,7 @@ Entities can only be created, updated and deleted by admins. An entity with memb
 
 ## Permissions
 
-The permissions of the regular people (members, neither admin nor manager) are stored in the database in the `permission` table:
+The permissions of the members (not admins) are stored in the database in the `permission` table. A manager only has `storages` permissions, on the entities they do not manage:
 
 - `permission.person`: person ID
 - `permission.permission_name`: `r` (read) or `w` (create, update, delete, and read): `w` includes `r`
@@ -97,7 +97,7 @@ The request URL check can not see the request body. Each handler of `src/handler
   - admins are set at startup, and managers on the entities by an admin: a person save can not change them;
   - a non-admin can only give permissions on the storages of, and add people to or remove them from, the entities they manage, and the products permissions of their people;
   - a person removed from an entity loses its permissions (`drop_permissions_outside_entities`);
-  - admins and managers have no permission;
+  - admins have no permission, managers only on the storages of the entities they do not manage;
   - a storage can only be written in an entity whose storages the person can write, a store location in an entity they manage;
   - a restricted product can only be stored by the people who can read the restricted products;
   - a new storage, or a storage moved, must be in a store location that can store (`store_location_can_store`): a store location that can not store any more keeps its storages. The database schema refuses it too, with a trigger;
